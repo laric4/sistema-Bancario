@@ -12,7 +12,10 @@ export interface BankDataContextValue {
   isRefreshing: boolean;
   lastUpdated: Date | null;
 
-  /** Clientes cadastrados nesta sessão (primeiro) + clientes da planilha. */
+  /**
+   * Clientes cadastrados nesta sessão (primeiro) + clientes da planilha,
+   * já com as edições feitas nesta sessão aplicadas.
+   */
   clientes: Cliente[];
   contas: Conta[];
   agencias: Agencia[];
@@ -25,9 +28,13 @@ export interface BankDataContextValue {
   getIssuesDoCliente: (cliente: Cliente) => DataIssue[];
   /** Indica se o cliente foi cadastrado nesta sessão (só existe em memória). */
   isClienteLocal: (id: string) => boolean;
+  /** Indica se o cliente foi editado nesta sessão. */
+  isClienteEditado: (id: string) => boolean;
 
   /** Cadastra um cliente em memória, gerando o id no front-end. */
   addCliente: (dados: Omit<Cliente, 'id'>) => Cliente;
+  /** Salva em memória as alterações de um cliente (identificado pelo id). */
+  updateCliente: (cliente: Cliente) => void;
   /** Busca novamente os dados da planilha. */
   reload: () => void;
 }

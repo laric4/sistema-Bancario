@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
 import { AppLayout } from './components/layout/AppLayout';
 import { ClienteDetalhePage } from './pages/ClienteDetalhePage';
 import { ClientesPage } from './pages/ClientesPage';
+import { EditarClientePage } from './pages/EditarClientePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { NovoClientePage } from './pages/NovoClientePage';
 
@@ -17,6 +18,7 @@ const router = createBrowserRouter([
       { path: 'clientes', element: <ClientesPage /> },
       { path: 'clientes/novo', element: <NovoClientePage /> },
       { path: 'clientes/:id', element: <ClienteDetalhePage /> },
+      { path: 'clientes/:id/editar', element: <EditarClientePage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

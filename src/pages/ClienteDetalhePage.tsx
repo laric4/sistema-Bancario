@@ -17,6 +17,7 @@ import { getInitials } from '../utils/text';
 interface DetalheLocationState {
   from?: string;
   created?: boolean;
+  edited?: boolean;
 }
 
 function readLocationState(state: unknown): DetalheLocationState {
@@ -27,7 +28,7 @@ function readLocationState(state: unknown): DetalheLocationState {
 export function ClienteDetalhePage() {
   const { id = '' } = useParams();
   const location = useLocation();
-  const { from = '', created = false } = readLocationState(location.state);
+  const { from = '', created = false, edited = false } = readLocationState(location.state);
   const data = useBankData();
   const cliente = data.getCliente(id);
 
@@ -62,6 +63,8 @@ export function ClienteDetalhePage() {
     <ClienteDetalhe
       cliente={cliente}
       created={created}
+      edited={edited}
+      from={from}
       backLink={backLink}
       isLoadingRelations={data.status === 'loading'}
     />
@@ -71,12 +74,15 @@ export function ClienteDetalhePage() {
 interface ClienteDetalheProps {
   cliente: Cliente;
   created: boolean;
+  edited: boolean;
+  /** Filtros da listagem, repassados à tela de edição para o "voltar". */
+  from: string;
   backLink: ReactNode;
   /** Contas e agências ainda carregando (caso de cliente recém-cadastrado). */
   isLoadingRelations: boolean;
 }
 
-function ClienteDetalhe({ cliente, created, backLink, isLoadingRelations }: ClienteDetalheProps) {
+function ClienteDetalhe({ cliente, created, edited, from, backLink, isLoadingRelations }: ClienteDetalheProps) {
   const data = useBankData();
   const contas = data.getContasDoCliente(cliente.cpfCnpj);
   const agencia = data.getAgencia(cliente.codigoAgencia);
@@ -96,17 +102,34 @@ function ClienteDetalhe({ cliente, created, backLink, isLoadingRelations }: Clie
         </Alert>
       )}
 
+      {edited && (
+        <Alert variant="success" title="Alterações salvas">
+          As alterações valem para todo o sistema até a página ser recarregada.
+        </Alert>
+      )}
+
       <header className="profile">
         <span className={`avatar avatar--lg avatar--${isPJ ? 'pj' : 'pf'}`} aria-hidden="true">
           {getInitials(cliente.nome)}
         </span>
         <div className="profile__info">
-          <h1 className="page-title">{cliente.nome}</h1>
+          <div className="profile__name-row">
+            <h1 className="page-title">{cliente.nome}</h1>
+            <Link
+              to={`/clientes/${encodeURIComponent(cliente.id)}/editar`}
+              state={{ from }}
+              className="btn btn--secondary btn--sm"
+            >
+              <Icon name="edit" size={16} />
+              Editar
+            </Link>
+          </div>
           {cliente.nomeSocial && <p className="profile__social">Nome social: {cliente.nomeSocial}</p>}
           <div className="profile__badges">
             <Badge tone={isPJ ? 'primary' : 'neutral'}>{isPJ ? 'Pessoa jurídica' : 'Pessoa física'}</Badge>
             <Badge>{cliente.estadoCivil}</Badge>
             {data.isClienteLocal(cliente.id) && <Badge tone="accent">Cadastrado nesta sessão</Badge>}
+            {data.isClienteEditado(cliente.id) && <Badge tone="accent">Editado nesta sessão</Badge>}
           </div>
         </div>
         <dl className="profile__totals">

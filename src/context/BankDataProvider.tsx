@@ -16,6 +16,11 @@ function generateClienteId(): string {
  * Os clientes cadastrados pelo formulário ficam num estado separado
  * (`localClientes`): assim, ao atualizar os dados da planilha, eles não se
  * perdem. Como pedido, só desaparecem ao recarregar a página.
+ *
+ * As edições seguem a mesma ideia. Um cliente cadastrado aqui é alterado
+ * direto em `localClientes`; um cliente da planilha (que não pode ser
+ * gravada) recebe uma versão editada em `edicoes`, aplicada por cima dos
+ * dados da planilha, inclusive depois de clicar em "Atualizar dados".
  */
 export function BankDataProvider({ children }: { children: ReactNode }) {
   const [remote, setRemote] = useState<BankData>(EMPTY_DATA);
@@ -24,6 +29,8 @@ export function BankDataProvider({ children }: { children: ReactNode }) {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [localClientes, setLocalClientes] = useState<Cliente[]>([]);
+  // Versões editadas de clientes da planilha, indexadas pelo id.
+  const [edicoes, setEdicoes] = useState<ReadonlyMap<string, Cliente>>(new Map());
   // Incrementar este contador dispara uma nova busca no efeito abaixo.
   const [reloadToken, setReloadToken] = useState(0);
 
@@ -67,9 +74,15 @@ export function BankDataProvider({ children }: { children: ReactNode }) {
     return cliente;
   }, []);
 
+  const updateCliente = useCallback((cliente: Cliente) => {
+    setEdicoes((current) => new Map(current).set(cliente.id, cliente));
+    // Se for um cliente cadastrado nesta sessão, atualiza também a lista local.
+    setLocalClientes((current) => current.map((c) => (c.id === cliente.id ? cliente : c)));
+  }, []);
+
   // Índices para consultas rápidas, recalculados só quando os dados mudam.
   const value = useMemo<BankDataContextValue>(() => {
-    const clientes = [...localClientes, ...remote.clientes];
+    const clientes = [...localClientes, ...remote.clientes.map((c) => edicoes.get(c.id) ?? c)];
     const localIds = new Set(localClientes.map((c) => c.id));
     const clientesById = new Map(clientes.map((c) => [c.id, c]));
     const agenciasByCodigo = new Map<number, Agencia>(remote.agencias.map((a) => [a.codigo, a]));
@@ -101,10 +114,23 @@ export function BankDataProvider({ children }: { children: ReactNode }) {
         );
       },
       isClienteLocal: (id) => localIds.has(id),
+      isClienteEditado: (id) => edicoes.has(id),
       addCliente,
+      updateCliente,
       reload,
     };
-  }, [remote, localClientes, status, errorMessage, isRefreshing, lastUpdated, addCliente, reload]);
+  }, [
+    remote,
+    localClientes,
+    edicoes,
+    status,
+    errorMessage,
+    isRefreshing,
+    lastUpdated,
+    addCliente,
+    updateCliente,
+    reload,
+  ]);
 
   return <BankDataContext.Provider value={value}>{children}</BankDataContext.Provider>;
 }

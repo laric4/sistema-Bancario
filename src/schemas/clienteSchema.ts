@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { ESTADOS_CIVIS } from '../types/models';
-import { CNPJ_LENGTH, CPF_LENGTH, isValidCpfCnpj, onlyDigits } from '../utils/documento';
-import { parseDate, parseNumber } from '../utils/parse';
+import { ESTADOS_CIVIS, type Cliente } from '../types/models';
+import { CNPJ_LENGTH, CPF_LENGTH, isValidCpfCnpj, maskCpfCnpj, onlyDigits } from '../utils/documento';
+import { parseDate, parseNumber, toIsoDate } from '../utils/parse';
 
 /**
  * Validação do formulário de cadastro de cliente (Zod).
@@ -40,6 +40,12 @@ interface SchemaContext {
   documentosExistentes: ReadonlySet<string>;
   /** Códigos das agências existentes. */
   codigosAgencia: ReadonlySet<number>;
+  /**
+   * Na edição, o CPF/CNPJ não pode mudar (as contas são ligadas a ele).
+   * Quando informado, o campo é ignorado e este valor é mantido como está,
+   * mesmo que o documento original da planilha tenha dígitos inválidos.
+   */
+  documentoFixo?: string;
 }
 
 /**
@@ -47,7 +53,25 @@ interface SchemaContext {
  * constante) porque as regras de duplicidade e de agência dependem dos dados
  * carregados da planilha.
  */
-export function createClienteSchema({ documentosExistentes, codigosAgencia }: SchemaContext) {
+export function createClienteSchema({
+  documentosExistentes,
+  codigosAgencia,
+  documentoFixo,
+}: SchemaContext) {
+  const novoDocumento = z
+    .string()
+    .transform(onlyDigits)
+    // `superRefine` permite emitir uma única mensagem, a mais relevante.
+    .superRefine((digits, ctx) => {
+      if (digits.length !== CPF_LENGTH && digits.length !== CNPJ_LENGTH) {
+        ctx.addIssue({ code: 'custom', message: 'Informe um CPF (11 dígitos) ou CNPJ (14 dígitos).' });
+      } else if (!isValidCpfCnpj(digits)) {
+        ctx.addIssue({ code: 'custom', message: 'CPF/CNPJ inválido. Confira os dígitos.' });
+      } else if (documentosExistentes.has(digits)) {
+        ctx.addIssue({ code: 'custom', message: 'Já existe um cliente com este CPF/CNPJ.' });
+      }
+    });
+
   return z.object({
     nome: z
       .string()
@@ -57,19 +81,8 @@ export function createClienteSchema({ documentosExistentes, codigosAgencia }: Sc
 
     nomeSocial: optionalText(120),
 
-    cpfCnpj: z
-      .string()
-      .transform(onlyDigits)
-      // `superRefine` permite emitir uma única mensagem, a mais relevante.
-      .superRefine((digits, ctx) => {
-        if (digits.length !== CPF_LENGTH && digits.length !== CNPJ_LENGTH) {
-          ctx.addIssue({ code: 'custom', message: 'Informe um CPF (11 dígitos) ou CNPJ (14 dígitos).' });
-        } else if (!isValidCpfCnpj(digits)) {
-          ctx.addIssue({ code: 'custom', message: 'CPF/CNPJ inválido. Confira os dígitos.' });
-        } else if (documentosExistentes.has(digits)) {
-          ctx.addIssue({ code: 'custom', message: 'Já existe um cliente com este CPF/CNPJ.' });
-        }
-      }),
+    // Na edição, mantém o documento original; no cadastro, valida o digitado.
+    cpfCnpj: documentoFixo !== undefined ? z.string().transform(() => documentoFixo) : novoDocumento,
 
     rg: optionalText(20),
 
@@ -124,3 +137,46 @@ export type ClienteSchema = ReturnType<typeof createClienteSchema>;
 export type ClienteFormInput = z.input<ClienteSchema>;
 /** Valores validados, já com os tipos da interface `Cliente`. */
 export type ClienteFormOutput = z.output<ClienteSchema>;
+
+/** Formulário vazio, usado no cadastro. */
+export const EMPTY_CLIENTE_FORM: ClienteFormInput = {
+  nome: '',
+  nomeSocial: '',
+  cpfCnpj: '',
+  rg: '',
+  dataNascimento: '',
+  email: '',
+  endereco: '',
+  rendaAnual: '',
+  patrimonio: '',
+  estadoCivil: '',
+  codigoAgencia: '',
+};
+
+/** Número no formato brasileiro ("85.000,00"), que o schema sabe ler de volta. */
+const formatMoneyInput = (value: number) =>
+  Number.isFinite(value)
+    ? value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+    : '';
+
+/**
+ * Converte um cliente existente nos valores de texto do formulário (edição).
+ * Valores inválidos vindos da planilha (data ilegível, agência ausente)
+ * viram campos vazios, para que a validação peça o preenchimento correto.
+ */
+export function clienteToFormInput(cliente: Cliente): ClienteFormInput {
+  const dataValida = !Number.isNaN(cliente.dataNascimento.getTime());
+  return {
+    nome: cliente.nome,
+    nomeSocial: cliente.nomeSocial ?? '',
+    cpfCnpj: maskCpfCnpj(cliente.cpfCnpj),
+    rg: cliente.rg ?? '',
+    dataNascimento: dataValida ? toIsoDate(cliente.dataNascimento) : '',
+    email: cliente.email,
+    endereco: cliente.endereco,
+    rendaAnual: formatMoneyInput(cliente.rendaAnual),
+    patrimonio: formatMoneyInput(cliente.patrimonio),
+    estadoCivil: cliente.estadoCivil,
+    codigoAgencia: Number.isNaN(cliente.codigoAgencia) ? '' : String(cliente.codigoAgencia),
+  };
+}
