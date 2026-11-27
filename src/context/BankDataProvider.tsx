@@ -114,7 +114,6 @@ export function BankDataProvider({ children }: { children: ReactNode }) {
         );
       },
       isClienteLocal: (id) => localIds.has(id),
-      isClienteEditado: (id) => edicoes.has(id),
       addCliente,
       updateCliente,
       reload,

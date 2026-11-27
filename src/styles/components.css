@@ -956,24 +956,15 @@
 .profile__info {
   flex: 1;
   min-width: 220px;
-}
-
-.profile__name-row {
+  /* Nome à esquerda e botão "Editar" ao lado, centralizados. */
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2) var(--space-3);
+  gap: var(--space-3) var(--space-4);
 }
 
 .profile__social {
   color: var(--color-text-muted);
-}
-
-.profile__badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
 }
 
 .profile__totals {

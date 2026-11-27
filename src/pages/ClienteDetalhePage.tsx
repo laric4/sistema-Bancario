@@ -3,7 +3,6 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { AgenciaCard } from '../components/clientes/AgenciaCard';
 import { ContaCard } from '../components/clientes/ContaCard';
 import { Alert } from '../components/ui/Alert';
-import { Badge } from '../components/ui/Badge';
 import { Icon } from '../components/ui/Icon';
 import { ErrorState, LoadingState } from '../components/ui/StatusViews';
 import { useBankData } from '../context/BankDataContext';
@@ -113,24 +112,18 @@ function ClienteDetalhe({ cliente, created, edited, from, backLink, isLoadingRel
           {getInitials(cliente.nome)}
         </span>
         <div className="profile__info">
-          <div className="profile__name-row">
+          <div>
             <h1 className="page-title">{cliente.nome}</h1>
-            <Link
-              to={`/clientes/${encodeURIComponent(cliente.id)}/editar`}
-              state={{ from }}
-              className="btn btn--secondary btn--sm"
-            >
-              <Icon name="edit" size={16} />
-              Editar
-            </Link>
+            {cliente.nomeSocial && <p className="profile__social">Nome social: {cliente.nomeSocial}</p>}
           </div>
-          {cliente.nomeSocial && <p className="profile__social">Nome social: {cliente.nomeSocial}</p>}
-          <div className="profile__badges">
-            <Badge tone={isPJ ? 'primary' : 'neutral'}>{isPJ ? 'Pessoa jurídica' : 'Pessoa física'}</Badge>
-            <Badge>{cliente.estadoCivil}</Badge>
-            {data.isClienteLocal(cliente.id) && <Badge tone="accent">Cadastrado nesta sessão</Badge>}
-            {data.isClienteEditado(cliente.id) && <Badge tone="accent">Editado nesta sessão</Badge>}
-          </div>
+          <Link
+            to={`/clientes/${encodeURIComponent(cliente.id)}/editar`}
+            state={{ from }}
+            className="btn btn--secondary btn--sm"
+          >
+            <Icon name="edit" size={16} />
+            Editar
+          </Link>
         </div>
         <dl className="profile__totals">
           <div>

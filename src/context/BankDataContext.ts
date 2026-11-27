@@ -28,8 +28,6 @@ export interface BankDataContextValue {
   getIssuesDoCliente: (cliente: Cliente) => DataIssue[];
   /** Indica se o cliente foi cadastrado nesta sessão (só existe em memória). */
   isClienteLocal: (id: string) => boolean;
-  /** Indica se o cliente foi editado nesta sessão. */
-  isClienteEditado: (id: string) => boolean;
 
   /** Cadastra um cliente em memória, gerando o id no front-end. */
   addCliente: (dados: Omit<Cliente, 'id'>) => Cliente;
