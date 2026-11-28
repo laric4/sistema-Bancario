@@ -43,12 +43,6 @@ export function AppLayout() {
               <Icon name="users" size={18} />
               <span>Clientes</span>
             </NavLink>
-            <NavLink to="/clientes/novo" className="app-nav__link app-nav__link--cta">
-              <Icon name="plus" size={18} />
-              <span>
-                Novo <span className="hide-sm">cliente</span>
-              </span>
-            </NavLink>
           </nav>
         </div>
       </header>
@@ -61,8 +55,7 @@ export function AppLayout() {
 
       <footer className="app-footer">
         <div className="container">
-          Dados lidos em tempo real da planilha. Clientes cadastrados aqui ficam apenas
-          em memória e somem ao recarregar a página.
+          Dados lidos em tempo real da planilha.
         </div>
       </footer>
     </div>

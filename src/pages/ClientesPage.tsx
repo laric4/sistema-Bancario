@@ -1,4 +1,5 @@
 import { useMemo, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { ClienteFiltersBar } from '../components/clientes/ClienteFiltersBar';
 import { ClienteTable } from '../components/clientes/ClienteTable';
 import { DataIssuesPanel } from '../components/clientes/DataIssuesPanel';
@@ -69,6 +70,10 @@ export function ClientesPage() {
             <Icon name="refresh" size={18} className={data.isRefreshing ? 'spin' : undefined} />
             {data.isRefreshing ? 'Atualizando…' : 'Atualizar dados'}
           </button>
+          <Link to="/clientes/novo" className="btn btn--cta">
+            <Icon name="plus" size={18} />
+            Novo cliente
+          </Link>
         </div>
       </div>
 
