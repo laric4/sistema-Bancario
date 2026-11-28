@@ -10,6 +10,7 @@ import { PAGE_SIZE } from '../config/api';
 import { useBankData } from '../context/BankDataContext';
 import { useClienteFilters } from '../hooks/useClienteFilters';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import type { DataIssue } from '../types/models';
 import { filterClientes, paginate } from '../utils/filterClientes';
 
 const timeFormatter = new Intl.DateTimeFormat('pt-BR', { timeStyle: 'short' });
@@ -29,6 +30,19 @@ export function ClientesPage() {
     setPage(nextPage);
     resultsHeadingRef.current?.focus();
     resultsHeadingRef.current?.scrollIntoView({ block: 'start' });
+  };
+
+  /**
+   * Cliente a abrir a partir de uma inconsistência: o próprio cliente ou,
+   * no caso de uma conta, o dono dela. Agências não têm tela própria.
+   */
+  const getClienteIdDaIssue = (issue: DataIssue): string | undefined => {
+    if (issue.entidade === 'cliente') return data.getCliente(issue.registro)?.id;
+    if (issue.entidade === 'conta') {
+      const conta = data.contas.find((c) => c.id === issue.registro);
+      return conta && data.clientes.find((c) => c.cpfCnpj === conta.cpfCnpjCliente)?.id;
+    }
+    return undefined;
   };
 
   const resultsSummary =
@@ -64,8 +78,14 @@ export function ClientesPage() {
 
       {data.status === 'success' && (
         <>
-          {/* Avisos sobre os dados ficam no topo, antes de qualquer número. */}
-          <DataIssuesPanel issues={data.issues} />
+          {/* Avisos sobre os dados no topo, seguidos do resumo da carteira. */}
+          <DataIssuesPanel issues={data.issues} getClienteId={getClienteIdDaIssue} />
+
+          <SummaryStats
+            clientes={data.clientes}
+            contas={data.contas}
+            totalAgencias={data.agencias.length}
+          />
 
           <ClienteFiltersBar
             filters={filters}
@@ -118,13 +138,6 @@ export function ClientesPage() {
               </>
             )}
           </section>
-
-          {/* Resumo da carteira no fim da página, depois da lista. */}
-          <SummaryStats
-            clientes={data.clientes}
-            contas={data.contas}
-            totalAgencias={data.agencias.length}
-          />
         </>
       )}
     </>
