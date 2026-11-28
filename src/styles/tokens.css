@@ -1,49 +1,57 @@
-/*
- * Tokens de design: cores, espaçamentos, tipografia e sombras.
- * Centralizar esses valores mantém a interface consistente: para mudar a
- * paleta, basta alterar as variáveis abaixo.
- *
- * Todas as combinações de texto/fundo atendem ao contraste mínimo AA (4,5:1).
- */
 :root {
   color-scheme: light;
 
-  /* Paleta azul e verde: fundo branco, azul royal como cor principal
-     (títulos, links, bordas de destaque) e verde para ações e sucesso. */
-  --color-bg: #ffffff;
+  /* Fundo claro azulado, azul-marinho profundo para as
+     áreas de destaque, azul royal como cor principal e verde
+     claro como acento sobre fundos escuros */
+  --color-bg: #f3f6fb;
   --color-surface: #ffffff;
-  --color-surface-muted: #f4f5fe;
-  --color-border: #d3d5f5;
-  --color-border-strong: #9a9ee6;
-  --color-text: #12124a;
-  --color-text-muted: #4f5578;
+  --color-surface-muted: #eef2f9;
+  --color-border: #dfe5f0;
+  --color-border-strong: #b9c3d8;
+  /* Contorno de campos: precisa de 3:1 com o fundo para o
+     campo ser identificável. */
+  --color-border-input: #7d89a5;
+  --color-text: #0d1b3e;
+  --color-text-muted: #55617f;
 
-  --color-primary: #1414d2;
-  --color-primary-hover: #0a0a8c;
-  --color-primary-soft: #ebebfd;
+  --color-primary: #2340e0;
+  --color-primary-hover: #1a2fb0;
+  --color-primary-soft: #e8edfd;
   --color-on-primary: #ffffff;
 
-  /* Verde de ação (botões de destaque). Um verde mais vivo teria contraste
-     de só 3,2:1 com texto branco; este tom atinge 5,1:1. */
-  --color-cta: #07801f;
-  --color-cta-hover: #056418;
+  /* Ação principal: azul royal em fundo claro */
+  --color-cta: #2340e0;
+  --color-cta-hover: #1a2fb0;
   --color-on-cta: #ffffff;
 
   --color-accent: #1aab2a;
   --color-accent-strong: #056418;
   --color-accent-soft: #e6f7e9;
 
-  --color-success: #07801f;
-  --color-success-soft: #e6f7e9;
+  /* Áreas escuras*/
+  --color-navy: #0b1736;
+  --color-navy-2: #142a63;
+  --color-green-light: #4ee06a;
+  --color-green: #07801f;
+  --color-green-hover: #056418;
+  --color-on-dark: #ffffff;
+  --color-on-dark-muted: #b8c4e0;
+  --glass-bg: rgb(255 255 255 / 0.07);
+  --glass-bg-hover: rgb(255 255 255 / 0.12);
+  --glass-border: rgb(255 255 255 / 0.16);
+
+  --color-success: #0b7a3e;
+  --color-success-soft: #e3f6ec;
   --color-warning: #8a5a00;
   --color-warning-soft: #fff4dc;
   --color-danger: #b42318;
   --color-danger-soft: #fdecea;
 
-  --color-focus: #1414d2;
+  --color-focus: #2340e0;
 
   /* Tipografia */
-  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
@@ -52,7 +60,7 @@
   --text-xl: 1.375rem;
   --text-2xl: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
 
-  /* Espaçamento (escala de 4px) */
+  /* Espaçamento */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -62,14 +70,16 @@
   --space-7: 3rem;
 
   /* Formas e profundidade */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
   --radius-full: 999px;
-  --shadow-sm: 0 1px 2px rgb(20 20 120 / 0.06);
-  --shadow-md: 0 4px 12px rgb(20 20 120 / 0.08), 0 1px 3px rgb(20 20 120 / 0.06);
+  --shadow-sm: 0 1px 2px rgb(13 27 62 / 0.04), 0 2px 8px rgb(13 27 62 / 0.04);
+  --shadow-md: 0 8px 24px rgb(13 27 62 / 0.08), 0 2px 6px rgb(13 27 62 / 0.05);
+  --shadow-lg: 0 24px 48px rgb(11 23 54 / 0.18);
 
   --container-width: 1200px;
-  --header-height: 64px;
-  --transition: 150ms ease;
+  --header-height: 52px;
+  --transition: 180ms ease;
 }

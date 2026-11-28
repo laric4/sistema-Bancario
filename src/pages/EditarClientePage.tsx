@@ -71,9 +71,10 @@ export function EditarClientePage() {
 
   return (
     <>
-      {backLink}
-      <div className="page-header">
+      <div className="page-header hero">
+        {backLink}
         <div>
+          <p className="eyebrow">Cadastro</p>
           <h1 className="page-title">Editar cliente</h1>
           <p className="page-subtitle">
             Campos marcados com <span aria-hidden="true">*</span>

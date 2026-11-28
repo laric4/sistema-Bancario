@@ -53,29 +53,36 @@ export function ClientesPage() {
 
   return (
     <>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Clientes</h1>
-          <p className="page-subtitle">
-            Consulte a carteira, busque por nome ou documento e veja os detalhes de cada cliente.
-          </p>
+      <section className="hero hero--home" aria-labelledby="titulo-clientes">
+        <div className="page-header">
+          <h1 id="titulo-clientes" className="page-title">
+            Seus clientes
+          </h1>
+          <div className="page-header__actions">
+            <button
+              type="button"
+              className="btn btn--secondary"
+              onClick={data.reload}
+              disabled={data.status === 'loading' || data.isRefreshing}
+            >
+              <Icon name="refresh" size={18} className={data.isRefreshing ? 'spin' : undefined} />
+              {data.isRefreshing ? 'Atualizando…' : 'Atualizar dados'}
+            </button>
+            <Link to="/clientes/novo" className="btn btn--cta">
+              <Icon name="plus" size={18} />
+              Novo cliente
+            </Link>
+          </div>
         </div>
-        <div className="page-header__actions">
-          <button
-            type="button"
-            className="btn btn--secondary"
-            onClick={data.reload}
-            disabled={data.status === 'loading' || data.isRefreshing}
-          >
-            <Icon name="refresh" size={18} className={data.isRefreshing ? 'spin' : undefined} />
-            {data.isRefreshing ? 'Atualizando…' : 'Atualizar dados'}
-          </button>
-          <Link to="/clientes/novo" className="btn btn--cta">
-            <Icon name="plus" size={18} />
-            Novo cliente
-          </Link>
-        </div>
-      </div>
+
+        {data.status === 'success' && (
+          <SummaryStats
+            clientes={data.clientes}
+            contas={data.contas}
+            totalAgencias={data.agencias.length}
+          />
+        )}
+      </section>
 
       {data.status === 'error' && <ErrorState message={data.errorMessage ?? ''} onRetry={data.reload} />}
 
@@ -83,14 +90,8 @@ export function ClientesPage() {
 
       {data.status === 'success' && (
         <>
-          {/* Avisos sobre os dados no topo, seguidos do resumo da carteira. */}
+          {/* Avisos sobre os dados logo abaixo do resumo da carteira. */}
           <DataIssuesPanel issues={data.issues} getClienteId={getClienteIdDaIssue} />
-
-          <SummaryStats
-            clientes={data.clientes}
-            contas={data.contas}
-            totalAgencias={data.agencias.length}
-          />
 
           <ClienteFiltersBar
             filters={filters}

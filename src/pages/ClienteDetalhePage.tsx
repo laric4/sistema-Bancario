@@ -93,26 +93,14 @@ function ClienteDetalhe({ cliente, created, edited, from, backLink, isLoadingRel
 
   return (
     <>
-      {backLink}
-
-      {created && (
-        <Alert variant="success" title="Cliente cadastrado com sucesso">
-          O registro fica disponível na listagem até a página ser recarregada.
-        </Alert>
-      )}
-
-      {edited && (
-        <Alert variant="success" title="Alterações salvas">
-          As alterações valem para todo o sistema até a página ser recarregada.
-        </Alert>
-      )}
-
-      <header className="profile">
+      <header className="profile hero">
+        {backLink}
         <span className={`avatar avatar--lg avatar--${isPJ ? 'pj' : 'pf'}`} aria-hidden="true">
           {getInitials(cliente.nome)}
         </span>
         <div className="profile__info">
           <div>
+            <p className="eyebrow">{isPJ ? 'Pessoa jurídica' : 'Pessoa física'}</p>
             <h1 className="page-title">{cliente.nome}</h1>
             {cliente.nomeSocial && <p className="profile__social">Nome social: {cliente.nomeSocial}</p>}
           </div>
@@ -136,6 +124,18 @@ function ClienteDetalhe({ cliente, created, edited, from, backLink, isLoadingRel
           </div>
         </dl>
       </header>
+
+      {created && (
+        <Alert variant="success" title="Cliente cadastrado com sucesso">
+          O registro fica disponível na listagem até a página ser recarregada.
+        </Alert>
+      )}
+
+      {edited && (
+        <Alert variant="success" title="Alterações salvas">
+          As alterações valem para todo o sistema até a página ser recarregada.
+        </Alert>
+      )}
 
       {issues.length > 0 && (
         <Alert variant="warning" title="Este registro tinha inconsistências na planilha">

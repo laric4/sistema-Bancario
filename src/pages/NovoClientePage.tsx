@@ -26,12 +26,13 @@ export function NovoClientePage() {
 
   return (
     <>
-      <Link to="/clientes" className="back-link">
-        <Icon name="arrowLeft" size={18} />
-        Voltar para a lista
-      </Link>
-      <div className="page-header">
+      <div className="page-header hero">
+        <Link to="/clientes" className="back-link">
+          <Icon name="arrowLeft" size={18} />
+          Voltar para a lista
+        </Link>
         <div>
+          <p className="eyebrow">Cadastro</p>
           <h1 className="page-title">Novo cliente</h1>
           <p className="page-subtitle">
             Campos marcados com <span aria-hidden="true">*</span>

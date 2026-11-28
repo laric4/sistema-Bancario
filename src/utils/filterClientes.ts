@@ -4,7 +4,7 @@ import { normalizeText } from './text';
 
 /** Critérios de ordenação disponíveis na listagem, com seus rótulos. */
 export const ORDENACOES = {
-  padrao: 'Novos cadastros primeiro',
+  padrao: 'Novos cadastros',
   'nome-asc': 'Nome (A–Z)',
   'nome-desc': 'Nome (Z–A)',
   'renda-desc': 'Maior renda anual',
