@@ -31,14 +31,11 @@ export function AppLayout() {
 
       <header className="app-header">
         <div className="container app-header__inner">
-          <Link to="/clientes" className="brand" aria-label="Carteira — página inicial">
+          <Link to="/clientes" className="brand" aria-label="Painel de clientes — página inicial">
             <span className="brand__mark" aria-hidden="true">
               <Icon name="wallet" size={20} />
             </span>
-            <span className="brand__text">
-              <span className="brand__name">Carteira</span>
-              <span className="brand__tagline">Painel de clientes</span>
-            </span>
+            <span className="brand__name">Painel de clientes</span>
           </Link>
 
           <nav aria-label="Principal" className="app-nav">

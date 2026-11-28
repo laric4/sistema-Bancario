@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-const APP_NAME = 'Carteira';
+const APP_NAME = 'Painel de clientes';
 
 /**
  * Atualiza o título da aba. Importante para acessibilidade: leitores de tela

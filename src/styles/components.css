@@ -73,21 +73,10 @@
   color: #4ee06a;
 }
 
-.brand__text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.15;
-}
-
 .brand__name {
   font-weight: 700;
   font-size: var(--text-lg);
   letter-spacing: -0.01em;
-}
-
-.brand__tagline {
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
 }
 
 .app-nav {
@@ -110,8 +99,8 @@
 }
 
 .app-nav__link:hover {
-  background: var(--color-surface-muted);
-  color: var(--color-text);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
 }
 
 .app-nav__link.active {
@@ -202,8 +191,9 @@
 }
 
 .btn--secondary:hover:not(:disabled) {
-  background: var(--color-surface-muted);
-  color: var(--color-text);
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
 }
 
 .btn--ghost {
@@ -212,8 +202,8 @@
 }
 
 .btn--ghost:hover {
-  background: var(--color-surface-muted);
-  color: var(--color-text);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
 }
 
 .input {
@@ -501,7 +491,7 @@
 }
 
 .table__row:hover {
-  background: var(--color-surface-muted);
+  background: var(--color-primary-soft);
 }
 
 .table__primary {
@@ -721,6 +711,7 @@
 .pagination__page:hover {
   border-color: var(--color-primary);
   color: var(--color-primary);
+  background: var(--color-primary-soft);
 }
 
 .pagination__button:disabled {
@@ -886,6 +877,7 @@
 
 /* Painel de inconsistências */
 .issues {
+  margin-bottom: var(--space-5);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -904,7 +896,8 @@
 }
 
 .issues__summary:hover {
-  color: var(--color-text);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
 }
 
 .issues__count {
@@ -1274,7 +1267,8 @@
     display: none;
   }
 
-  .brand__tagline {
+  /* Em telas muito estreitas, só o ícone da marca cabe ao lado do menu. */
+  .brand__name {
     display: none;
   }
 }
